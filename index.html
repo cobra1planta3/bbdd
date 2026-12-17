@@ -7,7 +7,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>mark { background-color: rgba(250, 204, 21, 0.15); color: #facc15; text-decoration: underline; text-decoration-color: #facc15; padding: 0 1px; border-radius: 2px; font-weight: bold; }</style>
     <script>
-        const COBRA_SHA256 = "5612937c3b2016c1b36b17f6770a764cf23226c0c98837c5ba48d2a7e592179b";
         const perPage = 40;
         let allData = [], page = 1, lastScroll = 0, searchTimer = null;
 
@@ -48,8 +47,12 @@
             }
 
             try {
-                const hashEntrada = await sha256Hex(entrada);
-                if (hashEntrada === COBRA_SHA256) {
+                const [hashEntrada, hashEsperado] = await Promise.all([
+                    sha256Hex(entrada),
+                    sha256Hex('cobra')
+                ]);
+
+                if (hashEntrada === hashEsperado) {
                     errEl.classList.add('hidden');
                     el('authScreen').style.display = 'none';
                     el('mainApp').style.display = 'flex';
